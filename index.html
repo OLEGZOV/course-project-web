@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <!-- Адаптивный viewport - критически важен для мобильных устройств -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Razer Mice - Магазин игровых мышек нового поколения</title>
+  
+  <!-- Подключение иконок Lucide для интерфейса -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Подключение Tailwind CSS для быстрой и современной верстки -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <script>
+    // Настройка фирменных цветов Razer для Tailwind
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            razer: '#44D62C', // Фирменный кислотно-зеленый цвет Razer
+            darkBg: '#0B0B0B',
+            darkCard: '#151515',
+            darkGray: '#222222',
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- 
+    Если преподаватель требует разделить файлы:
+    Вырежи содержимое тега <style> ниже и сохрани в файл "css/style.css",
+    а в этом файле вместо <style> подключи: 
+    <link rel="stylesheet" href="css/style.css">
+  -->
+  <style>
+    /* Плавный скролл */
+    html {
+      scroll-behavior: smooth;
+    }
+    
+    /* Кастомный неоновый эффект свечения Razer */
+    .razer-glow:hover {
+      box-shadow: 0 0 15px rgba(68, 214, 44, 0.4);
+      transition: all 0.3s ease;
+    }
+    
+    .text-glow {
+      text-shadow: 0 0 8px rgba(68, 214, 44, 0.6);
+    }
+
+    /* Оптимизация Thumb Zone: Стили для нижнего мобильного таб-бара */
+    .mobile-tab-bar {
+      box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    /* Скрытие полосы прокрутки для эстетичности */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0B0B0B;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #222;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #44D62C;
+    }
+  </style>
+</head>
+<body class="bg-darkBg text-gray-100 font-sans min-h-screen pb-16 md:pb-0">
+
+  <!-- ШАПКА САЙТА (Десктопная навигация) -->
+  <header class="sticky top-0 z-40 bg-darkBg/95 border-b border-darkGray backdrop-blur">
+    <div class="container mx-auto px-4 py-4 flex items-center justify-between">
+      
+      <!-- Логотип Razer (Интерактивный SVG) -->
+      <a href="#" class="flex items-center gap-2 group" onclick="trackEvent('logo_click')">
+        <svg class="w-8 h-8 text-razer transition-transform group-hover:scale-110" viewBox="0 0 24 24" fill="currentColor">
+          <!-- Упрощенная SVG фигура змей Razer для мгновенной загрузки -->
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15.5c0 .83-.67 1.5-1.5 1.5s-1.5-.67-1.5-1.5.67-1.5 1.5-1.5 1.5.67 1.5 1.5zm-1.5-3.5c-.55 0-1-.45-1-1V8c0-.55.45-1 1-1s1 .45 1 1v5c0 .55-.45 1-1 1z"/>
+        </svg>
+        <span class="font-black text-xl tracking-widest text-white group-hover:text-razer transition-colors">RAZER <span class="text-razer">MICE</span></span>
+      </a>
+
+      <!-- Меню навигации (для ПК и планшетов) -->
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium tracking-wider uppercase">
+        <a href="#hero" class="hover:text-razer transition-colors" onclick="trackEvent('nav_click', 'Главная')">Главная</a>
+        <a href="#catalog" class="hover:text-razer transition-colors" onclick="trackEvent('nav_click', 'Каталог')">Каталог</a>
+        <a href="#benefits" class="hover:text-razer transition-colors" onclick="trackEvent('nav_click', 'Преимущества')">Преимущества</a>
+        <a href="#analytics-demo" class="hover:text-razer text-yellow-400 transition-colors flex items-center gap-1">
+          <i data-lucide="bar-chart-2" class="w-4 h-4"></i> Денитор Событий
+        </a>
+      </nav>
+
+      <!-- Кнопка корзины в шапке -->
+      <div class="flex items-center gap-4">
+        <button onclick="toggleCart()" class="relative p-2 text-gray-300 hover:text-razer transition-colors" aria-label="Открыть корзину">
+          <i data-lucide="shopping-cart" class="w-6 h-6"></i>
+          <span id="cart-count" class="absolute -top-1 -right-1 bg-razer text-black text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center hidden">0</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- МОБИЛЬНЫЙ ТАБ-БАР (Реализация принципа Thumb Zone для удержания мобильной аудитории) -->
+  <div class="mobile-tab-bar md:hidden fixed bottom-0 left-0 right-0 h-16 bg-darkCard border-t border-darkGray flex items-center justify-around z-50 px-2">
+    <a href="#hero" onclick="trackEvent('mobile_tab_click', 'Главная')" class="flex flex-col items-center justify-center text-gray-400 hover:text-razer active:scale-95 transition-all w-16 h-12">
+      <i data-lucide="home" class="w-5 h-5"></i>
+      <span class="text-[10px] mt-1">Главная</span>
+    </a>
+    <a href="#catalog" onclick="trackEvent('mobile_tab_click', 'Каталог')" class="flex flex-col items-center justify-center text-gray-400 hover:text-razer active:scale-95 transition-all w-16 h-12">
+      <i data-lucide="mouse" class="w-5 h-5"></i>
+      <span class="text-[10px] mt-1">Каталог</span>
+    </a>
+    <button onclick="toggleCart(); trackEvent('mobile_tab_click', 'Корзина');" class="relative flex flex-col items-center justify-center text-gray-400 hover:text-razer active:scale-95 transition-all w-16 h-12">
+      <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+      <span class="text-[10px] mt-1">Корзина</span>
+      <span id="tab-cart-count" class="absolute top-0 right-2 bg-razer text-black text-[9px] font-black rounded-full w-4 h-4 flex items-center justify-center hidden">0</span>
+    </button>
+    <a href="#analytics-demo" onclick="trackEvent('mobile_tab_click', 'Метрики')" class="flex flex-col items-center justify-center text-yellow-500 hover:text-razer active:scale-95 transition-all w-16 h-12">
+      <i data-lucide="activity" class="w-5 h-5"></i>
+      <span class="text-[10px] mt-1">Метрики</span>
+    </a>
+  </div>
+
+  <!-- ГЕРОЙ-БАННЕР (Hero Section) -->
+  <section id="hero" class="relative min-h-[80vh] flex items-center justify-center overflow-hidden py-12 px-4 border-b border-darkGray">
+    <!-- Фоновый сетчатый паттерн для игровой атмосферы -->
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(68,214,44,0.08)_0%,transparent_70%)] pointer-events-none"></div>
+    
+    <div class="container mx-auto grid grid-cols-1 lg:grid-cols-2 gap-12 items-center relative z-10">
+      
+      <!-- Текстовое описание -->
+      <div class="space-y-6 text-center lg:text-left">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-razer/10 border border-razer/30 text-razer text-xs font-semibold uppercase tracking-wider">
+          <span class="w-2 h-2 rounded-full bg-razer animate-pulse"></span> Выбор Киберспортсменов
+        </div>
+        <h1 class="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-white leading-tight">
+          ТОЧНОСТЬ, <br class="hidden sm:inline">
+          <span class="text-razer text-glow">КОТОРАЯ МЕНЯЕТ ИГРУ</span>
+        </h1>
+        <p class="text-gray-400 text-base sm:text-lg max-w-lg mx-auto lg:mx-0">
+          Эргономичные и сверхлегкие беспроводные мыши Razer разработаны совместно с профессионалами для идеального контроля в любой игровой ситуации.
+        </p>
+        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+          <a href="#catalog" onclick="trackEvent('hero_cta_click', 'Купить')" class="w-full sm:w-auto px-8 py-4 bg-razer text-black font-bold uppercase tracking-wider text-sm rounded-md razer-glow hover:bg-white transition-all text-center">
+            Перейти в каталог
+          </a>
+          <a href="#benefits" onclick="trackEvent('hero_cta_click', 'Узнать больше')" class="w-full sm:w-auto px-8 py-4 border border-gray-700 hover:border-razer text-white font-bold uppercase tracking-wider text-sm rounded-md transition-all text-center">
+            Преимущества
+          </a>
+        </div>
+      </div>
+
+      <!-- Главная интерактивная мышка (Изображение / SVG) -->
+      <div class="flex justify-center relative">
+        <div class="w-72 h-72 sm:w-96 sm:h-96 bg-razer/5 rounded-full filter blur-3xl absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2"></div>
+        
+        <!-- Мышь (Отрисовано в SVG для безупречной адаптации и мгновенной скорости загрузки) -->
+        <svg class="w-64 h-64 sm:w-80 sm:h-80 text-razer relative z-10 drop-shadow-[0_10px_30px_rgba(68,214,44,0.3)] hover:scale-105 transition-transform duration-500 cursor-pointer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round">
+          <!-- Корпус мышки -->
+          <path d="M12 2C8 2 5 5 5 10v4c0 4 3 8 7 8s7-4 7-8v-4c0-5-3-8-7-8z" stroke-width="0.8" fill="#151515"/>
+          <!-- Колесо прокрутки со свечением -->
+          <rect x="11" y="5" width="2" height="4" rx="1" fill="#44D62C" class="animate-pulse"/>
+          <!-- Левый и правый клики -->
+          <path d="M12 2v7M5 9h14" stroke-width="0.8"/>
+          <!-- Стильный внутренний узор -->
+          <path d="M8 14h8M9 17h6" stroke-width="0.5" opacity="0.5"/>
+        </svg>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- КАТАЛОГ ТОВАРОВ (С интерактивной фильтрацией и добавлением в корзину) -->
+  <section id="catalog" class="py-16 px-4 border-b border-darkGray">
+    <div class="container mx-auto">
+      
+      <div class="text-center max-w-2xl mx-auto mb-12 space-y-3">
+        <h2 class="text-3xl font-black text-white tracking-wide uppercase">Каталог игровых мышек</h2>
+        <p class="text-gray-400 text-sm">Выберите мышь под свой тип хвата и игровую дисциплину</p>
+        
+        <!-- Фильтры (Демонстрируют микроподтверждения при нажатии) -->
+        <div class="flex flex-wrap items-center justify-center gap-2 pt-4">
+          <button onclick="filterCatalog('all', this)" class="px-4 py-2 rounded bg-razer text-black text-xs font-bold uppercase transition-all tracking-wider">Все модели</button>
+          <button onclick="filterCatalog('wireless', this)" class="px-4 py-2 rounded bg-darkCard border border-darkGray hover:border-razer text-gray-400 hover:text-white text-xs font-bold uppercase transition-all tracking-wider">Беспроводные</button>
+          <button onclick="filterCatalog('ultralight', this)" class="px-4 py-2 rounded bg-darkCard border border-darkGray hover:border-razer text-gray-400 hover:text-white text-xs font-bold uppercase transition-all tracking-wider">Ультралегкие</button>
+        </div>
+      </div>
+
+      <!-- Сетка товаров (Adaptive CSS Grid) -->
+      <div id="catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+        
+        <!-- Товар 1 -->
+        <div class="product-card bg-darkCard border border-darkGray hover:border-razer/50 rounded-lg p-6 flex flex-col justify-between transition-all razer-glow group" data-category="wireless">
+          <span class="self-start text-[10px] font-black uppercase tracking-widest text-razer bg-razer/10 px-2 py-1 rounded">Хит продаж</span>
+          <!-- SVG мыши -->
+          <div class="py-8 flex justify-center">
+            <svg class="w-40 h-40 text-razer/80 group-hover:scale-110 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+              <path d="M12 2C8 2 5 5 5 10v4c0 4 3 8 7 8s7-4 7-8v-4c0-5-3-8-7-8z" fill="#0B0B0B"/>
+              <rect x="11" y="5" width="2" height="4" rx="1" fill="#44D62C"/>
+              <path d="M12 2v7M5 9h14M8 12h8" stroke-width="0.5" opacity="0.4"/>
+            </svg>
+          </div>
+          <div class="space-y-2">
+            <h3 class="text-lg font-bold text-white group-hover:text-razer transition-colors">Razer DeathAdder V3 Pro</h3>
+            <p class="text-xs text-gray-400 line-clamp-2">Легендарная эргономичная форма. Вес всего 63 грамма. Оптический сенсор Focus Pro 30K.</p>
+            <div class="flex items-center justify-between pt-4">
+              <span class="text-xl font-black text-white">14 990 ₽</span>
+              <button onclick="addToCart('DeathAdder V3 Pro', 14990)" class="px-4 py-2 bg-razer text-black text-xs font-black uppercase rounded hover:bg-white transition-all">Купить</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Товар 2 -->
+        <div class="product-card bg-darkCard border border-darkGray hover:border-razer/50 rounded-lg p-6 flex flex-col justify-between transition-all razer-glow group" data-category="wireless ultralight">
+          <span class="self-start text-[10px] font-black uppercase tracking-widest text-blue-400 bg-blue-500/10 px-2 py-1 rounded">Супер легкая</span>
+          <!-- SVG мыши -->
+          <div class="py-8 flex justify-center">
+            <svg class="w-40 h-40 text-blue-400 group-hover:scale-110 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+              <path d="M12 2C8 2 5 5 5 10v4c0 4 3 8 7 8s7-4 7-8v-4c0-5-3-8-7-8z" fill="#0B0B0B"/>
+              <rect x="11" y="5" width="2" height="3" rx="1" fill="#60A5FA"/>
+              <path d="M12 2v7M5 9h14M10 14h4" stroke-width="0.5" opacity="0.4"/>
+            </svg>
+          </div>
+          <div class="space-y-2">
+            <h3 class="text-lg font-bold text-white group-hover:text-razer transition-colors">Razer Viper V3 Pro</h3>
+            <p class="text-xs text-gray-400 line-clamp-2">Симметричная форма для максимального контроля. Частота опроса до 8000 Гц.</p>
+            <div class="flex items-center justify-between pt-4">
+              <span class="text-xl font-black text-white">16 490 ₽</span>
+              <button onclick="addToCart('Viper V3 Pro', 16490)" class="px-4 py-2 bg-razer text-black text-xs font-black uppercase rounded hover:bg-white transition-all">Купить</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Товар 3 -->
+        <div class="product-card bg-darkCard border border-darkGray hover:border-razer/50 rounded-lg p-6 flex flex-col justify-between transition-all razer-glow group" data-category="wireless">
+          <span class="self-start text-[10px] font-black uppercase tracking-widest text-purple-400 bg-purple-500/10 px-2 py-1 rounded">Многокнопочная</span>
+          <!-- SVG мыши -->
+          <div class="py-8 flex justify-center">
+            <svg class="w-40 h-40 text-purple-400 group-hover:scale-110 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+              <path d="M11 2C7 2 4 5 4 10v4c0 4 3 8 7 8s7-4 7-8v-4c0-5-3-8-7-8z" fill="#0B0B0B"/>
+              <rect x="10" y="5" width="2" height="4" rx="1" fill="#C084FC"/>
+              <path d="M11 2v7M4 9h14M4 14h3M14 14h3" stroke-width="0.5"/>
+            </svg>
+          </div>
+          <div class="space-y-2">
+            <h3 class="text-lg font-bold text-white group-hover:text-razer transition-colors">Razer Basilisk V3 Pro</h3>
+            <p class="text-xs text-gray-400 line-clamp-2">Эргономичный упор для пальца. Настраиваемое колесо прокрутки. 11 программируемых кнопок.</p>
+            <div class="flex items-center justify-between pt-4">
+              <span class="text-xl font-black text-white">18 990 ₽</span>
+              <button onclick="addToCart('Basilisk V3 Pro', 18990)" class="px-4 py-2 bg-razer text-black text-xs font-black uppercase rounded hover:bg-white transition-all">Купить</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ПРЕИМУЩЕСТВА (Выводы юзабилити твоей теоретической части) -->
+  <section id="benefits" class="py-16 px-4 bg-darkCard/50 border-b border-darkGray">
+    <div class="container mx-auto">
+      
+      <div class="text-center max-w-2xl mx-auto mb-12">
+        <h2 class="text-3xl font-black text-white tracking-wide uppercase">Почему выбирают Razer</h2>
+        <p class="text-gray-400 text-sm">Передовые технологии на службе твоих побед</p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+        
+        <!-- Преимущество 1 -->
+        <div class="p-6 bg-darkCard border border-darkGray rounded-lg space-y-4">
+          <div class="w-12 h-12 rounded bg-razer/10 flex items-center justify-center text-razer">
+            <i data-lucide="zap" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white">Мгновенный отклик</h3>
+          <p class="text-sm text-gray-400">Технология беспроводной связи Razer HyperSpeed обеспечивает стабильный сигнал без задержек, превосходящий многие проводные аналоги.</p>
+        </div>
+
+        <!-- Преимущество 2 -->
+        <div class="p-6 bg-darkCard border border-darkGray rounded-lg space-y-4">
+          <div class="w-12 h-12 rounded bg-razer/10 flex items-center justify-center text-razer">
+            <i data-lucide="crosshair" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white">Максимальная точность</h3>
+          <p class="text-sm text-gray-400">Оптический сенсор с разрешением 30 000 DPI отслеживает тончайшие движения мыши на любой поверхности, включая стекло.</p>
+        </div>
+
+        <!-- Преимущество 3 -->
+        <div class="p-6 bg-darkCard border border-darkGray rounded-lg space-y-4">
+          <div class="w-12 h-12 rounded bg-razer/10 flex items-center justify-center text-razer">
+            <i data-lucide="feather" class="w-6 h-6"></i>
+          </div>
+          <h3 class="text-lg font-bold text-white">Рекордно малый вес</h3>
+          <p class="text-sm text-gray-400">Ультралегкие конструкции мышей позволяют играть много часов подряд без усталости кисти и дискомфорта.</p>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ДЕМОНСТРАТОР СОБЫТИЙ АНАЛИТИКИ (Интерактивный блок под тему курсовой!) -->
+  <section id="analytics-demo" class="py-16 px-4 border-b border-darkGray bg-black">
+    <div class="container mx-auto max-w-4xl">
+      <div class="bg-darkCard border border-yellow-500/30 rounded-xl p-6 sm:p-8 space-y-6">
+        <div class="flex items-center gap-3">
+          <div class="p-2 rounded bg-yellow-500/10 text-yellow-400">
+            <i data-lucide="bar-chart-2" class="w-6 h-6"></i>
+          </div>
+          <div>
+            <h3 class="text-xl font-bold text-white">Демонстратор Веб-Аналитики (CJM)</h3>
+            <p class="text-xs text-yellow-400/80">Интерактивный модуль для защиты твоей курсовой работы</p>
+          </div>
+        </div>
+
+        <p class="text-sm text-gray-400 leading-relaxed">
+          Этот блок визуализирует отправку кастомных маркетинговых событий в реальном времени. В реальном проекте эти данные отправляются в Google Analytics и Яндекс.Метрику, позволяя рассчитывать метрики <strong>Retention Rate</strong> и <strong>Conversion Rate</strong>, о которых идет речь в Главе 2!
+        </p>
+
+        <!-- Окно логов событий -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs text-gray-500">
+            <span>Лог отправленных событий (имитация API Метрики):</span>
+            <button onclick="clearLogs()" class="text-razer hover:underline">Очистить логи</button>
+          </div>
+          <div id="analytics-console" class="bg-black/90 rounded border border-darkGray p-4 h-48 overflow-y-auto font-mono text-xs text-green-400 space-y-2">
+            <div class="text-gray-500">// Кликни по любой кнопке на сайте, чтобы запустить событие...</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ПОДВАЛ САЙТА (Footer) -->
+  <footer class="bg-black py-12 px-4 text-center border-t border-darkGray">
+    <div class="container mx-auto space-y-6">
+      <div class="flex justify-center items-center gap-2">
+        <span class="font-black text-lg tracking-wider text-white">RAZER <span class="text-razer">MICE</span></span>
+      </div>
+      <p class="text-xs text-gray-500 max-w-md mx-auto">
+        Сайт разработан в учебных целях для курсового проекта по теме «Адаптивный дизайн как фактор удержания мобильной аудитории». All Razer assets belong to Razer Inc.
+      </p>
+      <div class="text-[10px] text-gray-600">
+        © 2026 Razer Education Project. Сделано с любовью и оптимизацией под Thumb Zone.
+      </div>
+    </div>
+  </footer>
+
+  <!-- ИНТЕРАКТИВНОЕ ОКНО КОРЗИНЫ (Sidebar Drawer) -->
+  <div id="cart-drawer" class="fixed inset-y-0 right-0 w-full sm:w-96 bg-darkCard border-l border-darkGray transform translate-x-full transition-transform duration-300 z-50 flex flex-col justify-between shadow-2xl">
+    <!-- Шапка корзины -->
+    <div class="p-6 border-b border-darkGray flex items-center justify-between">
+      <div class="flex items-center gap-2">
+        <i data-lucide="shopping-bag" class="text-razer w-5 h-5"></i>
+        <h3 class="text-lg font-bold text-white">Твоя Корзина</h3>
+      </div>
+      <button onclick="toggleCart()" class="text-gray-400 hover:text-white p-2" aria-label="Закрыть корзину">
+        <i data-lucide="x" class="w-6 h-6"></i>
+      </button>
+    </div>
+
+    <!-- Список товаров в корзине -->
+    <div id="cart-items" class="p-6 flex-1 overflow-y-auto space-y-4">
+      <p class="text-sm text-gray-500 text-center py-12">Твоя корзина пуста</p>
+    </div>
+
+    <!-- Итоговая стоимость и кнопка заказа -->
+    <div class="p-6 border-t border-darkGray bg-black space-y-4">
+      <div class="flex items-center justify-between font-bold text-white">
+        <span>Итого:</span>
+        <span id="cart-total-price">0 ₽</span>
+      </div>
+      <button id="checkout-btn" disabled onclick="openCheckoutModal()" class="w-full py-4 bg-razer text-black font-black uppercase text-xs tracking-wider rounded disabled:opacity-50 disabled:cursor-not-allowed">Оформить заказ</button>
+    </div>
+  </div>
+
+  <!-- МОДАЛЬНОЕ ОКНО ОФОРМЛЕНИЯ ЗАКАЗА (Оптимизировано под мобильный ввод для снижения трения!) -->
+  <div id="checkout-modal" class="fixed inset-0 bg-black/80 flex items-center justify-center p-4 z-50 hidden">
+    <div class="bg-darkCard border border-darkGray rounded-xl w-full max-w-md p-6 relative space-y-6">
+      
+      <button onclick="closeCheckoutModal()" class="absolute top-4 right-4 text-gray-400 hover:text-white p-2" aria-label="Закрыть">
+        <i data-lucide="x" class="w-6 h-6"></i>
+      </button>
+
+      <div class="space-y-1">
+        <h3 class="text-xl font-bold text-white">Оформление заказа</h3>
+        <p class="text-xs text-gray-400">Заполните поля ниже. Все формы адаптированы под мобильные клавиши.</p>
+      </div>
+
+      <!-- Форма заказа -->
+      <form id="order-form" onsubmit="handleOrderSubmit(event)" class="space-y-4">
+        
+        <!-- Поле Имени -->
+        <div class="space-y-1">
+          <label for="user-name" class="block text-xs font-semibold text-gray-400">Ваше имя</label>
+          <input type="text" id="user-name" required placeholder="Константин" class="w-full bg-black border border-darkGray focus:border-razer rounded p-3 text-sm text-white outline-none">
+        </div>
+
+        <!-- Поле Телефона (Оптимизировано: type="tel" для автоматического вызова цифровой клавиатуры на смартфоне!) -->
+        <div class="space-y-1">
+          <label for="user-phone" class="block text-xs font-semibold text-gray-400">Номер телефона</label>
+          <input type="tel" id="user-phone" required placeholder="+7 (999) 999-99-99" class="w-full bg-black border border-darkGray focus:border-razer rounded p-3 text-sm text-white outline-none">
+          <p class="text-[10px] text-gray-500">Автовызов числовой клавиатуры снижает отказы при вводе с мобильного телефона.</p>
+        </div>
+
+        <!-- Кнопка подтверждения заказа -->
+        <button type="submit" class="w-full py-4 bg-razer text-black font-black uppercase text-xs tracking-wider rounded transition-all hover:bg-white">
+          Подтвердить покупку
+        </button>
+
+      </form>
+    </div>
+  </div>
+
+  <!-- УВЕДОМЛЕНИЕ О КУПЛЕННОМ ТОВАРЕ (Toast) -->
+  <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 bg-razer text-black px-6 py-3 rounded-full font-bold text-xs uppercase tracking-wider z-50 opacity-0 pointer-events-none transition-all duration-300 shadow-lg">
+    Товар успешно добавлен в корзину!
+  </div>
+
+  <!-- 
+    Если преподаватель требует разделить файлы:
+    Вырежи содержимое тега <script> ниже и сохрани в файл "js/main.js",
+    а в этом файле перед закрывающимся </body> подключи:
+    <script src="js/main.js"></script>
+  -->
+  <script>
+    // Инициализация красивых иконок Lucide
+    lucide.createIcons();
+
+    // Глобальное состояние корзины
+    let cart = [];
+
+    // Имитация веб-аналитики (вывод событий в демонстрационную консоль)
+    function trackEvent(eventName, payload = '') {
+      const consoleEl = document.getElementById('analytics-console');
+      const timestamp = new Date().toLocaleTimeString();
+      
+      const payloadStr = payload ? ` | Свойства: { ${payload} }` : '';
+      const eventLog = `[${timestamp}] СОБЫТИЕ: "${eventName}"${payloadStr} — Успешно отправлено в Метрику`;
+      
+      // Создаем лог в консоли на сайте
+      const logDiv = document.createElement('div');
+      logDiv.className = 'border-l-2 border-razer pl-2 py-0.5 animate-fade-in';
+      logDiv.innerText = eventLog;
+      
+      consoleEl.prepend(logDiv);
+      
+      // Также логируем в стандартную консоль разработчика (будет полезно для скриншотов в DevTools!)
+      console.log(`%c[Analytics] %c${eventName} %c${payloadStr}`, "color: #44D62C; font-weight: bold", "color: #ffffff", "color: #aaaaaa");
+    }
+
+    function clearLogs() {
+      const consoleEl = document.getElementById('analytics-console');
+      consoleEl.innerHTML = '<div class="text-gray-500">// Логи очищены. Сделайте целевое действие для отправки события...</div>';
+    }
+
+    // Логирование начального входа на сайт (показатель отказов / Bounce Rate)
+    window.addEventListener('load', () => {
+      trackEvent('session_start_mobile', 'Ширина экрана: ' + window.innerWidth + 'px');
+    });
+
+    // Фильтрация каталога
+    function filterCatalog(category, buttonElement) {
+      // Логируем действие пользователя для аналитики
+      trackEvent('catalog_filter_click', 'Категория: ' + category);
+
+      // Визуальное изменение активной кнопки
+      const buttons = buttonElement.parentNode.querySelectorAll('button');
+      buttons.forEach(btn => {
+        btn.className = "px-4 py-2 rounded bg-darkCard border border-darkGray hover:border-razer text-gray-400 hover:text-white text-xs font-bold uppercase transition-all tracking-wider";
+      });
+      buttonElement.className = "px-4 py-2 rounded bg-razer text-black text-xs font-bold uppercase transition-all tracking-wider";
+
+      // Скрытие / показ карточек
+      const cards = document.querySelectorAll('.product-card');
+      cards.forEach(card => {
+        const categories = card.getAttribute('data-category').split(' ');
+        if (category === 'all' || categories.includes(category)) {
+          card.style.display = 'flex';
+        } else {
+          card.style.display = 'none';
+        }
+      });
+    }
+
+    // Показ/Скрытие корзины
+    function toggleCart() {
+      const drawer = document.getElementById('cart-drawer');
+      const isClosed = drawer.classList.contains('translate-x-full');
+      
+      if (isClosed) {
+        drawer.classList.remove('translate-x-full');
+        trackEvent('cart_open');
+      } else {
+        drawer.classList.add('translate-x-full');
+        trackEvent('cart_close');
+      }
+    }
+
+    // Добавление товара в корзину
+    function addToCart(title, price) {
+      // Ищем, есть ли уже этот товар в корзине
+      const existingProduct = cart.find(item => item.title === title);
+      
+      if (existingProduct) {
+        existingProduct.quantity += 1;
+      } else {
+        cart.push({ title, price, quantity: 1 });
+      }
+
+      // Обновляем интерфейс
+      updateCartUI();
+      
+      // Отправляем событие в аналитику (для CJM карты)
+      trackEvent('add_to_cart', `Товар: ${title}, Цена: ${price} ₽`);
+
+      // Показываем всплывающее уведомление (Toast)
+      showToast(`Товар "${title}" добавлен в корзину!`);
+    }
+
+    // Удаление товара из корзины
+    function removeFromCart(title) {
+      cart = cart.filter(item => item.title !== title);
+      updateCartUI();
+      trackEvent('remove_from_cart', `Товар: ${title}`);
+    }
+
+    // Изменение количества товара
+    function changeQty(title, delta) {
+      const product = cart.find(item => item.title === title);
+      if (product) {
+        product.quantity += delta;
+        if (product.quantity <= 0) {
+          removeFromCart(title);
+          return;
+        }
+      }
+      updateCartUI();
+      trackEvent('change_quantity', `Товар: ${title}, Изменение: ${delta}`);
+    }
+
+    // Обновление интерфейса корзины
+    function updateCartUI() {
+      const cartCountEl = document.getElementById('cart-count');
+      const tabCartCountEl = document.getElementById('tab-cart-count');
+      const cartItemsEl = document.getElementById('cart-items');
+      const cartTotalEl = document.getElementById('cart-total-price');
+      const checkoutBtn = document.getElementById('checkout-btn');
+
+      // Подсчет общего количества товаров
+      const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+      const totalPrice = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+
+      // Обновление бейджей (цифр на иконках)
+      if (totalItems > 0) {
+        cartCountEl.innerText = totalItems;
+        cartCountEl.classList.remove('hidden');
+        tabCartCountEl.innerText = totalItems;
+        tabCartCountEl.classList.remove('hidden');
+        checkoutBtn.removeAttribute('disabled');
+      } else {
+        cartCountEl.classList.add('hidden');
+        tabCartCountEl.classList.add('hidden');
+        checkoutBtn.setAttribute('disabled', 'true');
+      }
+
+      // Генерация HTML списка товаров
+      if (cart.length === 0) {
+        cartItemsEl.innerHTML = '<p class="text-sm text-gray-500 text-center py-12">Твоя корзина пуста</p>';
+      } else {
+        cartItemsEl.innerHTML = cart.map(item => `
+          <div class="flex items-center justify-between border-b border-darkGray pb-4">
+            <div class="space-y-1">
+              <h4 class="text-sm font-bold text-white">${item.title}</h4>
+              <p class="text-xs text-razer">${item.price.toLocaleString()} ₽</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="flex items-center gap-2 bg-black border border-darkGray rounded px-2 py-1">
+                <button onclick="changeQty('${item.title}', -1)" class="text-gray-400 hover:text-white px-1 font-bold">-</button>
+                <span class="text-xs text-white">${item.quantity}</span>
+                <button onclick="changeQty('${item.title}', 1)" class="text-gray-400 hover:text-white px-1 font-bold">+</button>
+              </div>
+              <button onclick="removeFromCart('${item.title}')" class="text-red-500 hover:text-red-400">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+        `).join('');
+        lucide.createIcons(); // Обновляем иконки мусорных баков
+      }
+
+      // Обновление итоговой стоимости
+      cartTotalEl.innerText = `${totalPrice.toLocaleString()} ₽`;
+    }
+
+    // Всплывающие уведомления (Toast)
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.innerText = message;
+      toast.className = "fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 bg-razer text-black px-6 py-3 rounded-full font-bold text-xs uppercase tracking-wider z-50 opacity-100 shadow-lg transition-all duration-300";
+      
+      setTimeout(() => {
+        toast.className = "fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 bg-razer text-black px-6 py-3 rounded-full font-bold text-xs uppercase tracking-wider z-50 opacity-0 pointer-events-none transition-all duration-300";
+      }, 2500);
+    }
+
+    // Модалка оформления заказа
+    function openCheckoutModal() {
+      document.getElementById('checkout-modal').classList.remove('hidden');
+      // Прячем корзину
+      document.getElementById('cart-drawer').classList.add('translate-x-full');
+      
+      // Отслеживаем старт оформления в нашей CJM карте событий!
+      trackEvent('checkout_modal_open', 'Товаров в корзине: ' + cart.length);
+    }
+
+    function closeCheckoutModal() {
+      document.getElementById('checkout-modal').classList.add('hidden');
+      trackEvent('checkout_modal_close');
+    }
+
+    // Обработка успешного заказа
+    function handleOrderSubmit(event) {
+      event.preventDefault(); // Предотвращаем перезагрузку страницы
+      
+      const name = document.getElementById('user-name').value;
+      const phone = document.getElementById('user-phone').value;
+
+      // Очищаем корзину и закрываем модалку
+      cart = [];
+      updateCartUI();
+      closeCheckoutModal();
+
+      // Отправляем финальное конверсионное событие (Conversion Rate)
+      trackEvent('order_submit_success', `Имя: ${name} | Телефон: ${phone}`);
+
+      // Вызываем триумфальный Toast
+      showToast("Заказ оформлен! Проверь панель метрик.");
+    }
+  </script>
+</body>
+</html>
